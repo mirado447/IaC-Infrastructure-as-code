@@ -1,0 +1,15 @@
+---
+- name: Configurer le conteneur
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Installer Python (raw, car les modules Ansible en ont besoin)
+      ansible.builtin.raw: apk info -e python3 || apk add --no-cache python3
+      register: python_install
+      changed_when: "'Installing' in python_install.stdout"
+
+    - name: Déposer la page d'accueil
+      ansible.builtin.copy:
+        content: "<h1>Configuré par Ansible via Terraform</h1>\n"
+        dest: /usr/share/nginx/html/index.html
+        mode: "0644"
